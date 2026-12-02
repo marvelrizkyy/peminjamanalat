@@ -37,7 +37,7 @@ peminjaman_alat/
 │   ├── migrate_units.php   # Migrasi aman database & data ke sistem barcode per unit
 │   └── setup_admin.php     # Utilitas CLI setup & reset password akun Admin
 ├── services/               # Layanan stored procedure (peminjaman, pengembalian) & log aktivitas
-├── storage/                # Penyimpanan token setup lokal (dilindungi .htaccess)
+├── storage/                # Penyimpanan internal (token & backup otomatis, dilindungi .htaccess)
 ├── views/                  # Template layout, komponen UI, dan halaman Admin
 ├── db_peminjaman_alat (1).sql
 ├── index.php
@@ -155,6 +155,7 @@ php scripts/setup_admin.php --unlock
 8. **Laporan:** 6 jenis laporan (Data Alat dengan rincian unit rusak/nonaktif, Peminjaman & Pengembalian beserta kolom barcode unit, Keterlambatan, Denda, Aktivitas) dengan filter lengkap, Cetak Dokumen, **Export PDF**, dan **Export Excel (.xlsx)**.
 9. **Log Aktivitas:** Pencarian, filter pengguna, jenis aktivitas, rentang tanggal, serta pagination.
 10. **Profil Admin:** Ubah nama lengkap, username unik, nomor telepon, serta ubah password dengan verifikasi password lama (`password_verify()`).
+11. **Backup & Restore:** Unduh snapshot JSON seluruh data tabel aplikasi. Restore memakai mode merge: hanya baris baru yang ditambahkan, duplikat dilewati, dan snapshot otomatis dibuat sebelum restore. Pastikan struktur database/migrasi aplikasi sudah sesuai.
 
 ---
 

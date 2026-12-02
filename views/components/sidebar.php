@@ -24,6 +24,9 @@ $menuGroups = [
         ['key' => 'laporan', 'label' => 'Laporan', 'url' => 'admin/laporan.php', 'icon' => 'report'],
         ['key' => 'log_aktivitas', 'label' => 'Log Aktivitas', 'url' => 'admin/log_aktivitas.php', 'icon' => 'activity'],
     ],
+    'Sistem' => [
+        ['key' => 'backup_restore', 'label' => 'Backup & Restore', 'url' => 'admin/backup_restore.php', 'icon' => 'refresh'],
+    ],
     'Akun' => [
         ['key' => 'profil', 'label' => 'Profil', 'url' => 'admin/profil.php', 'icon' => 'profile'],
     ],
