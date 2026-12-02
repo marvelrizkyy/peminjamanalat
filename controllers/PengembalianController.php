@@ -3,15 +3,23 @@ declare(strict_types=1);
 
 final class PengembalianController
 {
-    public static function handleRequest(): void
+    public static function handleRequest(string $portal = 'admin'): void
     {
+        $portalPrefix = $portal === 'petugas' ? 'petugas' : 'admin';
+        $routeSelf = $portalPrefix . '/pengembalian.php';
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Csrf::requireValidRequest();
+            if ($portalPrefix !== 'petugas') {
+                Flash::add('error', 'Pemrosesan pengembalian hanya dapat dilakukan oleh Petugas.');
+                redirect($routeSelf);
+            }
+
             $action = (string) ($_POST['action'] ?? '');
             if ($action === 'process_return') {
-                self::processReturn();
+                self::processReturn($routeSelf);
             }
-            redirect('admin/pengembalian.php');
+            redirect($routeSelf);
         }
 
         $filters = [
@@ -26,21 +34,28 @@ final class PengembalianController
         $activeLoans = PeminjamanModel::activeApprovedList();
         $preselectLoanId = (int) ($_GET['proses_id'] ?? 0);
 
-        render_admin_layout('admin/pengembalian', [
-            'pageTitle' => 'Data Pengembalian',
+        $viewData = [
+            'pageTitle' => $portalPrefix === 'petugas' ? 'Proses Pengembalian' : 'Data Pengembalian',
             'activeMenu' => 'pengembalian',
-            'breadcrumbs' => [['label' => 'Data Pengembalian']],
+            'breadcrumbs' => [['label' => $portalPrefix === 'petugas' ? 'Proses Pengembalian' : 'Data Pengembalian']],
             'pageScripts' => ['assets/js/pages.js'],
+            'portalPrefix' => $portalPrefix,
             'filters' => $filters,
             'pagination' => $pagination,
             'returns' => $pagination['items'],
             'summary' => $summary,
             'activeLoans' => $activeLoans,
             'preselectLoanId' => $preselectLoanId,
-        ]);
+        ];
+
+        if ($portalPrefix === 'petugas') {
+            render_portal_layout(Auth::ROLE_PETUGAS, 'admin/pengembalian', $viewData);
+        } else {
+            render_admin_layout('admin/pengembalian', $viewData);
+        }
     }
 
-    private static function processReturn(): void
+    private static function processReturn(string $routeSelf): void
     {
         $idPeminjaman = (int) ($_POST['id_peminjaman'] ?? 0);
         $tglKembali = trim((string) ($_POST['tgl_kembali'] ?? ''));
@@ -61,12 +76,12 @@ final class PengembalianController
 
         if (!$v->passes()) {
             Flash::add('error', (string) $v->firstError());
-            redirect('admin/pengembalian.php');
+            redirect($routeSelf);
         }
 
         $res = PengembalianService::processReturn($idPeminjaman, (int) Auth::id(), $tglKembali, $kondisi, $catatan, $unitConditions);
         Flash::add($res['ok'] ? 'success' : 'error', $res['message']);
-        redirect('admin/pengembalian.php');
+        redirect($routeSelf);
     }
 
     /**

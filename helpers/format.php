@@ -19,6 +19,14 @@ function base_url(string $path = ''): string
     return (BASE_URL !== '' ? BASE_URL : '') . '/' . $clean;
 }
 
+function asset_url(string $path): string
+{
+    $clean = ltrim($path, '/');
+    $full = APP_ROOT . '/' . $clean;
+    $url = base_url($clean);
+    return is_file($full) ? ($url . '?v=' . (string) filemtime($full)) : $url;
+}
+
 function redirect(string $path): never
 {
     $url = str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '/')
@@ -169,4 +177,16 @@ function render_admin_layout(string $contentView, array $viewData = []): void
 {
     $viewData['contentView'] = $contentView;
     render_view('layouts/admin', $viewData);
+}
+
+/**
+ * Merender layout portal untuk role Petugas dan Peminjam tanpa mengekspos menu Admin.
+ *
+ * @param array<string, mixed> $viewData
+ */
+function render_portal_layout(string $role, string $contentView, array $viewData = []): void
+{
+    $viewData['portalRole'] = $role;
+    $viewData['contentView'] = $contentView;
+    render_view('layouts/portal', $viewData);
 }

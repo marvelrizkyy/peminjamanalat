@@ -1,22 +1,28 @@
 <?php
 declare(strict_types=1);
+$portalPrefix = $portalPrefix ?? 'admin';
+$scanUrl = $portalPrefix === 'petugas' ? 'petugas/scan.php' : 'admin/alat.php#scanner-panel';
+$selfUrl = $portalPrefix . '/pengembalian.php';
+$notaBase = $portalPrefix . '/nota.php';
 ?>
 
 <div class="page-header">
   <div>
     <span class="page-kicker">Transaksi Pengembalian</span>
-    <h1 class="page-title">Data Pengembalian</h1>
+    <h1 class="page-title"><?= e($portalPrefix === 'petugas' ? 'Proses Pengembalian' : 'Data Pengembalian') ?></h1>
     <p class="page-subtitle">Pantau pengembalian, keterlambatan, dan perhitungan denda otomatis (<?= format_rupiah(DENDA_PER_HARI) ?>/hari/unit) melalui <code>sp_proses_pengembalian</code>.</p>
   </div>
   <div class="page-actions">
-    <a href="<?= e(base_url('admin/alat.php#scanner-panel')) ?>" class="btn btn-outline">
+    <a href="<?= e(base_url($scanUrl)) ?>" class="btn btn-outline">
       <?= icon('scan') ?>
       <span>Scan Barcode</span>
     </a>
-    <button type="button" class="btn btn-primary" data-pengembalian-open>
-      <?= icon('return') ?>
-      <span>Proses Pengembalian (<?= count($activeLoans) ?>)</span>
-    </button>
+    <?php if ($portalPrefix === 'petugas'): ?>
+      <button type="button" class="btn btn-primary" data-pengembalian-open>
+        <?= icon('return') ?>
+        <span>Proses Pengembalian (<?= count($activeLoans) ?>)</span>
+      </button>
+    <?php endif; ?>
   </div>
 </div>
 
@@ -58,7 +64,7 @@ declare(strict_types=1);
 
 <section class="filter-bar" aria-label="Pencarian dan Filter Pengembalian">
   <search>
-    <form method="GET" action="<?= e(base_url('admin/pengembalian.php')) ?>" class="filter-grid">
+    <form method="GET" action="<?= e(base_url($selfUrl)) ?>" class="filter-grid">
       <div class="field">
         <label for="kembali-search">Cari Pengembalian / Barcode Unit</label>
         <input type="search" id="kembali-search" name="search" class="input" value="<?= e($filters['search']) ?>" placeholder="ID, peminjam, alat, barcode unit...">
@@ -89,7 +95,7 @@ declare(strict_types=1);
           <?= icon('filter') ?>
           <span>Terapkan</span>
         </button>
-        <a href="<?= e(base_url('admin/pengembalian.php')) ?>" class="btn btn-outline">Reset</a>
+        <a href="<?= e(base_url($selfUrl)) ?>" class="btn btn-outline">Reset</a>
       </div>
     </form>
   </search>
@@ -107,17 +113,12 @@ declare(strict_types=1);
       <table class="data-table responsive-stack">
         <thead>
           <tr>
-            <th>ID Kembali</th>
-            <th>ID Pinjam</th>
-            <th>Peminjam</th>
-            <th>Alat</th>
-            <th>Jumlah</th>
+            <th>ID</th>
+            <th>Peminjam &amp; Alat</th>
             <th>Tgl Kembali</th>
             <th>Kondisi</th>
-            <th>Terlambat</th>
-            <th>Denda</th>
-            <th>Petugas</th>
-            <th>Catatan</th>
+            <th>Terlambat &amp; Denda</th>
+            <th>Petugas &amp; Catatan</th>
             <th class="text-right">Aksi</th>
           </tr>
         </thead>
@@ -127,36 +128,42 @@ declare(strict_types=1);
               $late = (int) $ret['hari_terlambat'];
           ?>
             <tr>
-              <td data-label="ID Kembali" class="mono fw-600">#<?= (int) $ret['id_pengembalian'] ?></td>
-              <td data-label="ID Pinjam" class="mono">#<?= (int) $ret['id_peminjaman'] ?></td>
-              <td data-label="Peminjam" class="fw-600"><?= e($ret['nama_peminjam']) ?></td>
-              <td data-label="Alat">
-                <div class="fw-600"><?= e($ret['nama_alat']) ?></div>
-                <div class="text-muted mono" style="font-size:0.75rem;"><?= e($ret['kode_alat']) ?></div>
+              <td data-label="ID">
+                <div class="mono fw-700">#<?= (int) $ret['id_pengembalian'] ?></div>
+                <div class="text-muted mono" style="font-size:0.72rem;">Pinjam #<?= (int) $ret['id_peminjaman'] ?></div>
+              </td>
+              <td data-label="Peminjam &amp; Alat">
+                <div class="fw-600"><?= e($ret['nama_peminjam']) ?></div>
+                <div class="text-muted" style="font-size:0.78rem;"><?= e($ret['nama_alat']) ?> (<span class="mono"><?= e($ret['kode_alat']) ?></span>) &bull; <?= (int) $ret['jumlah'] ?> unit</div>
                 <?php if (!empty($ret['barcode_unit']) && $ret['barcode_unit'] !== '-'): ?>
                   <div class="mono" style="font-size:0.72rem;margin-block-start:0.2rem;">
                     <span class="badge badge-primary" style="font-size:0.68rem;">Unit: <?= e($ret['barcode_unit']) ?></span>
                   </div>
                 <?php endif; ?>
               </td>
-              <td data-label="Jumlah" class="tabular-nums"><?= (int) $ret['jumlah'] ?></td>
               <td data-label="Tgl Kembali">
                 <div class="tabular-nums fw-600"><?= e(format_tanggal((string) $ret['tgl_kembali'])) ?></div>
                 <div class="text-muted tabular-nums" style="font-size:0.74rem;">Rencana: <?= e(format_tanggal((string) $ret['tgl_kembali_rencana'])) ?></div>
               </td>
               <td data-label="Kondisi"><span class="badge <?= e($cm['class']) ?>"><?= e($cm['label']) ?></span></td>
-              <td data-label="Terlambat" class="tabular-nums">
-                <?php if ($late > 0): ?>
-                  <span class="badge badge-danger"><?= $late ?> hari</span>
-                <?php else: ?>
-                  <span class="badge badge-success">Tepat waktu</span>
+              <td data-label="Terlambat &amp; Denda" class="tabular-nums">
+                <div>
+                  <?php if ($late > 0): ?>
+                    <span class="badge badge-danger"><?= $late ?> hari</span>
+                  <?php else: ?>
+                    <span class="badge badge-success">Tepat waktu</span>
+                  <?php endif; ?>
+                </div>
+                <div class="fw-700 <?= (float) $ret['denda'] > 0 ? 'text-danger' : '' ?>" style="margin-top:0.2rem;font-size:0.8rem;">
+                  <?= e(format_rupiah($ret['denda'])) ?>
+                </div>
+              </td>
+              <td data-label="Petugas &amp; Catatan">
+                <div class="fw-600" style="font-size:0.82rem;"><?= e($ret['nama_petugas']) ?></div>
+                <?php if (!empty($ret['catatan'])): ?>
+                  <div class="text-muted" style="font-size:0.74rem;margin-top:0.12rem;"><?= e($ret['catatan']) ?></div>
                 <?php endif; ?>
               </td>
-              <td data-label="Denda" class="tabular-nums fw-700 <?= (float) $ret['denda'] > 0 ? 'text-danger' : '' ?>">
-                <?= e(format_rupiah($ret['denda'])) ?>
-              </td>
-              <td data-label="Petugas"><?= e($ret['nama_petugas']) ?></td>
-              <td data-label="Catatan" class="text-muted"><?= e($ret['catatan'] ?: '-') ?></td>
               <td class="td-actions">
                 <div class="table-actions">
                   <button type="button" class="btn btn-outline btn-sm" data-pengembalian-detail="<?= (int) $ret['id_pengembalian'] ?>">
@@ -164,7 +171,7 @@ declare(strict_types=1);
                     <span>Detail</span>
                   </button>
                   <a
-                    href="<?= e(base_url('admin/nota.php?type=pengembalian&id=' . (int) $ret['id_pengembalian'])) ?>"
+                    href="<?= e(base_url($notaBase . '?type=pengembalian&id=' . (int) $ret['id_pengembalian'])) ?>"
                     target="_blank"
                     rel="noopener"
                     class="btn btn-outline btn-sm"
@@ -184,6 +191,7 @@ declare(strict_types=1);
   <?php endif; ?>
 </section>
 
+<?php if ($portalPrefix === 'petugas'): ?>
 <!-- Modal Proses Pengembalian -->
 <dialog
   id="pengembalian-process-modal"
@@ -196,7 +204,7 @@ declare(strict_types=1);
     <h1 id="kembali-process-title" class="modal-title">Proses Pengembalian Alat &amp; Verifikasi Unit</h1>
     <button type="button" class="btn btn-ghost btn-icon" data-dialog-close aria-label="Tutup dialog"><?= icon('x') ?></button>
   </div>
-  <form id="pengembalian-process-form" method="POST" action="<?= e(base_url('admin/pengembalian.php')) ?>" data-validate>
+  <form id="pengembalian-process-form" method="POST" action="<?= e(base_url($selfUrl)) ?>" data-validate>
     <?= Csrf::field() ?>
     <input type="hidden" name="action" value="process_return">
 
@@ -274,6 +282,7 @@ declare(strict_types=1);
     </div>
   </form>
 </dialog>
+<?php endif; ?>
 
 <!-- Modal Detail Pengembalian -->
 <dialog id="pengembalian-detail-modal" class="app-modal modal-lg" closedby="any" aria-labelledby="kembali-detail-title">

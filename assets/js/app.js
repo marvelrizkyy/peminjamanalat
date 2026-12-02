@@ -63,26 +63,14 @@
   syncThemeUI();
 
   /* ========================================================================
-     2. SIDEBAR COLLAPSE (DESKTOP) & NAVIGATION DRAWER (MOBILE <dialog>)
+     2. PERMANENT DESKTOP SIDEBAR & NAVIGATION DRAWER (MOBILE <dialog>)
      ======================================================================== */
   const appShell = document.getElementById('app-shell');
-  const collapseBtn = document.getElementById('sidebar-collapse-btn');
-
-  if (appShell && collapseBtn) {
+  if (appShell) {
+    appShell.classList.remove('is-collapsed');
     try {
-      if (localStorage.getItem('sidebar-collapsed') === '1') {
-        appShell.classList.add('is-collapsed');
-        collapseBtn.setAttribute('aria-expanded', 'false');
-      }
+      localStorage.removeItem('sidebar-collapsed');
     } catch (e) {}
-
-    collapseBtn.addEventListener('click', () => {
-      const collapsed = appShell.classList.toggle('is-collapsed');
-      collapseBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-      try {
-        localStorage.setItem('sidebar-collapsed', collapsed ? '1' : '0');
-      } catch (e) {}
-    });
   }
 
   const mobileDrawer = document.getElementById('mobile-drawer');

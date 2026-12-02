@@ -23,17 +23,6 @@ $notifCount = count($notifications);
       <?= icon('menu') ?>
     </button>
 
-    <button
-      type="button"
-      id="sidebar-collapse-btn"
-      class="btn btn-outline btn-icon btn-desktop-collapse"
-      aria-label="Ciutkan atau lebarkan sidebar"
-      aria-expanded="true"
-      title="Ciutkan / Lebarkan Sidebar"
-    >
-      <?= icon('sidebar') ?>
-    </button>
-
     <div class="topbar-title-group">
       <div class="topbar-heading"><?= e($pageTitle) ?></div>
       <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -56,7 +45,7 @@ $notifCount = count($notifications);
         type="search"
         name="search"
         class="topbar-search-input"
-        placeholder="Cari alat / barcode unit..."
+        placeholder="Cari alat / barcode..."
         aria-label="Cari alat atau barcode unit"
       >
       <button type="submit" class="topbar-search-btn" aria-label="Cari alat">
@@ -64,19 +53,9 @@ $notifCount = count($notifications);
       </button>
     </form>
 
-    <a href="<?= e(base_url('admin/cetak_label.php')) ?>" class="btn btn-outline btn-sm topbar-quick-btn" title="Halaman Cetak Label Unit">
-      <?= icon('print') ?>
-      <span class="topbar-quick-label">Cetak Label</span>
-    </a>
-
-    <a href="<?= e(base_url('admin/alat.php#scanner-panel')) ?>" class="btn btn-teal btn-sm topbar-quick-btn" title="Pindai Barcode Unit atau Nota">
-      <?= icon('scan') ?>
-      <span class="topbar-quick-label">Scan</span>
-    </a>
-
     <button
       type="button"
-      class="btn btn-outline btn-icon notif-btn"
+      class="btn btn-ghost btn-icon notif-btn"
       popovertarget="notif-menu-popover"
       aria-label="Notifikasi transaksi"
       title="Notifikasi"
@@ -118,11 +97,6 @@ $notifCount = count($notifications);
       <?php endif; ?>
     </div>
 
-    <span class="topbar-date-chip" title="Tanggal sistem">
-      <?= icon('calendar') ?>
-      <span><?= e(format_tanggal(date('Y-m-d'))) ?></span>
-    </span>
-
     <button
       type="button"
       id="user-menu-trigger"
@@ -133,7 +107,6 @@ $notifCount = count($notifications);
       <span class="avatar-circle" aria-hidden="true"><?= e($initials) ?></span>
       <span class="user-meta-inline">
         <span class="user-name-sm"><?= e($nama) ?></span>
-        <span class="user-role-sm"><?= e((string) ($currentUser['role'] ?? 'admin')) ?></span>
       </span>
       <?= icon('chevron-down') ?>
     </button>
@@ -141,7 +114,8 @@ $notifCount = count($notifications);
     <div id="user-menu-popover" class="popover-menu" popover="auto" role="menu" aria-label="Menu akun">
       <div class="menu-header-box">
         <div class="fw-700" style="font-size:0.84rem;"><?= e($nama) ?></div>
-        <div class="text-muted" style="font-size:0.74rem;">@<?= e((string) ($currentUser['username'] ?? 'admin')) ?></div>
+        <div class="text-muted" style="font-size:0.74rem;">@<?= e((string) ($currentUser['username'] ?? 'admin')) ?> &bull; <?= e(ucfirst((string) ($currentUser['role'] ?? 'admin'))) ?></div>
+        <div class="text-muted" style="font-size:0.71rem;margin-top:0.2rem;"><?= e(format_tanggal(date('Y-m-d'))) ?></div>
       </div>
       <a href="<?= e(base_url('admin/profil.php')) ?>" class="menu-item-btn" role="menuitem">
         <?= icon('profile') ?>

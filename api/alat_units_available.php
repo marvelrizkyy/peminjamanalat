@@ -5,7 +5,7 @@ require_once __DIR__ . '/../core/bootstrap.php';
 require_once __DIR__ . '/../models/AlatUnitModel.php';
 require_once __DIR__ . '/../models/PeminjamanModel.php';
 
-Middleware::requireRole([Auth::ROLE_ADMIN], true);
+Middleware::requireRole([Auth::ROLE_ADMIN, Auth::ROLE_PETUGAS], true);
 
 $idPeminjaman = (int) ($_GET['id_peminjaman'] ?? 0);
 $idAlat = (int) ($_GET['id_alat'] ?? 0);

@@ -5,6 +5,8 @@
   'use strict';
 
   const baseUrl = document.body.dataset.baseUrl || '';
+  const userRole = document.body.dataset.role || 'admin';
+  const portalPrefix = (userRole === 'petugas' || userRole === 'peminjam') ? userRole : 'admin';
   const esc = (v) => (window.SimpatiUI ? window.SimpatiUI.escapeHtml(v) : String(v ?? ''));
 
   const formatRp = (num) => {
@@ -464,8 +466,8 @@
               <span class="text-muted">${esc(l.catatan || '-')}</span>
             </div>
             <div class="flex-gap mt-2">
-              <a href="${baseUrl}/admin/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Cetak Nota Peminjaman</a>
-              ${l.id_pengembalian ? `<a href="${baseUrl}/admin/nota.php?type=pengembalian&id=${encodeURIComponent(l.id_pengembalian)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Cetak Nota Pengembalian</a>` : ''}
+              <a href="${baseUrl}/${portalPrefix}/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Cetak Nota Peminjaman</a>
+              ${l.id_pengembalian ? `<a href="${baseUrl}/${portalPrefix}/nota.php?type=pengembalian&id=${encodeURIComponent(l.id_pengembalian)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Cetak Nota Pengembalian</a>` : ''}
             </div>
             <h2 style="font-size:0.95rem;margin-block-start:1.25rem;">Riwayat Log Transaksi</h2>
             ${histHtml}
@@ -612,6 +614,7 @@
         }
       });
     });
+
   }
 
   const rejectModal = document.getElementById('peminjaman-reject-modal');
@@ -859,8 +862,8 @@
               <span class="text-muted">${esc(r.catatan || '-')}</span>
             </div>
             <div class="flex-gap mt-2">
-              <a href="${baseUrl}/admin/nota.php?type=pengembalian&id=${encodeURIComponent(r.id_pengembalian)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Cetak Nota Pengembalian</a>
-              <a href="${baseUrl}/admin/nota.php?type=peminjaman&id=${encodeURIComponent(r.id_peminjaman)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Nota Peminjaman</a>
+              <a href="${baseUrl}/${portalPrefix}/nota.php?type=pengembalian&id=${encodeURIComponent(r.id_pengembalian)}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Cetak Nota Pengembalian</a>
+              <a href="${baseUrl}/${portalPrefix}/nota.php?type=peminjaman&id=${encodeURIComponent(r.id_peminjaman)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Nota Peminjaman</a>
             </div>
           `;
         } catch (err) {
@@ -869,4 +872,53 @@
       });
     });
   }
+
+  /* ========================================================================
+     6. PORTAL PEMINJAM (Modal Ajukan Peminjaman Mandiri)
+     ======================================================================== */
+  const submitLoanModal = document.getElementById('peminjam-submit-modal');
+  if (submitLoanModal) {
+    const sIdAlat = document.getElementById('submit-id-alat');
+    const sToolName = document.getElementById('submit-tool-summary');
+    const sJumlah = document.getElementById('submit-jumlah');
+    const sStokHint = document.getElementById('submit-stok-hint');
+    const sTglPinjam = document.getElementById('submit-tgl-pinjam');
+    const sTglKembali = document.getElementById('submit-tgl-kembali');
+
+    document.querySelectorAll('[data-pinjam-ajukan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        let d = {};
+        try {
+          d = JSON.parse(btn.getAttribute('data-pinjam-ajukan') || '{}');
+        } catch (e) {}
+
+        const stok = Math.max(1, Number(d.stok_tersedia || 1));
+        if (sIdAlat) sIdAlat.value = String(d.id_alat || '');
+        if (sToolName) {
+          sToolName.innerHTML = `Mengajukan peminjaman untuk <strong>${esc(d.nama_alat)}</strong> (<span class="mono">${esc(d.kode_alat)}</span>) &bull; Tersedia <strong>${esc(stok)} unit</strong>.`;
+        }
+        if (sJumlah) {
+          sJumlah.max = String(stok);
+          sJumlah.value = '1';
+        }
+        if (sStokHint) {
+          sStokHint.textContent = `Maksimal sesuai stok tersedia saat ini: ${stok} unit.`;
+        }
+        if (sTglPinjam && sTglKembali && !sTglKembali.value) {
+          sTglKembali.min = sTglPinjam.value;
+        }
+        submitLoanModal.showModal();
+      });
+    });
+
+    if (sTglPinjam && sTglKembali) {
+      sTglPinjam.addEventListener('change', () => {
+        sTglKembali.min = sTglPinjam.value;
+        if (sTglKembali.value && sTglKembali.value < sTglPinjam.value) {
+          sTglKembali.value = sTglPinjam.value;
+        }
+      });
+    }
+  }
+
 })();

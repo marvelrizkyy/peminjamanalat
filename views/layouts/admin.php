@@ -39,9 +39,9 @@ try {
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="<?= e(base_url('assets/css/app.css')) ?>">
+  <link rel="stylesheet" href="<?= e(asset_url('assets/css/app.css')) ?>">
 </head>
-<body data-base-url="<?= e(rtrim(base_url(), '/')) ?>" data-csrf="<?= e(Csrf::token()) ?>">
+<body data-base-url="<?= e(rtrim(base_url(), '/')) ?>" data-csrf="<?= e(Csrf::token()) ?>" data-role="<?= e((string) ($currentUser['role'] ?? 'admin')) ?>">
   <div id="app-shell" class="app-shell">
     <?php render_view('components/sidebar', [
         'activeMenu' => $activeMenu,
@@ -76,10 +76,10 @@ try {
   <div id="toast-sr" class="visually-hidden" aria-live="polite"></div>
   <script id="initial-flashes" type="application/json"><?= json_encode($flashes, JSON_UNESCAPED_UNICODE) ?></script>
 
-  <script src="<?= e(base_url('assets/js/app.js')) ?>" defer></script>
+  <script src="<?= e(asset_url('assets/js/app.js')) ?>" defer></script>
   <?php if (!empty($pageScripts) && is_array($pageScripts)): ?>
     <?php foreach ($pageScripts as $scriptPath): ?>
-      <script src="<?= e(base_url($scriptPath)) ?>" defer></script>
+      <script src="<?= e(asset_url($scriptPath)) ?>" defer></script>
     <?php endforeach; ?>
   <?php endif; ?>
 </body>

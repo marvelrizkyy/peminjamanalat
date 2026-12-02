@@ -86,6 +86,17 @@ final class UserModel
         return $pdo->query('SELECT id_user, nama_lengkap, username, role FROM users ORDER BY nama_lengkap ASC')->fetchAll();
     }
 
+    public static function findActiveBorrowersForDropdown(): array
+    {
+        $pdo = Database::getConnection();
+        return $pdo->query(
+            "SELECT id_user, nama_lengkap, username
+             FROM users
+             WHERE role = 'peminjam' AND status = 'aktif'
+             ORDER BY nama_lengkap ASC"
+        )->fetchAll();
+    }
+
     public static function existsUsername(string $username, ?int $excludeId = null): bool
     {
         $pdo = Database::getConnection();

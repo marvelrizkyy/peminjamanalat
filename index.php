@@ -7,4 +7,4 @@ if (Auth::check() && Auth::refreshFromDatabase()) {
     redirect(Auth::homePathForRole((string) Auth::role()));
 }
 
-redirect('login.php');
+render_view('welcome');

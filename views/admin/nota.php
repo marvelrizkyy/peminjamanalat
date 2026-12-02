@@ -7,7 +7,7 @@ $idDoc = $isLoan ? (int) $data['id_peminjaman'] : (int) $data['id_pengembalian']
 $notaCode = ($isLoan ? 'PJM-' : 'KMB-') . $idDoc;
 $notaNumber = 'NOTA-' . ($isLoan ? 'PJM-' : 'KMB-') . str_pad((string) $idDoc, 6, '0', STR_PAD_LEFT);
 $docTitle = $isLoan ? 'Nota Peminjaman Alat' : 'Nota Pengembalian & Denda Alat';
-$backUrl = base_url($isLoan ? 'admin/peminjaman.php' : 'admin/pengembalian.php');
+$backUrl = $backUrl ?? base_url($isLoan ? 'admin/peminjaman.php' : 'admin/pengembalian.php');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -259,9 +259,9 @@ $backUrl = base_url($isLoan ? 'admin/peminjaman.php' : 'admin/pengembalian.php')
       color: var(--muted);
     }
 
-    /* Mode Struk Thermal 80mm */
+    /* Mode Struk Thermal 78mm */
     .nota-sheet.is-thermal {
-      max-width: 320px;
+      max-width: 78mm;
       padding: 14px 12px;
       font-size: 11.5px;
       border-radius: 4px;
@@ -289,6 +289,32 @@ $backUrl = base_url($isLoan ? 'admin/peminjaman.php' : 'admin/pengembalian.php')
     .nota-sheet.is-thermal table.items-table td {
       padding: 5px 6px;
       font-size: 11px;
+    }
+    .thermal-item-row { display: none; }
+    .nota-sheet.is-thermal .items-table thead,
+    .nota-sheet.is-thermal .standard-item-row { display: none; }
+    .nota-sheet.is-thermal .thermal-item-row { display: table-row; }
+    .nota-sheet.is-thermal .thermal-item-row td {
+      border-style: dashed;
+      padding: 8px;
+    }
+    .thermal-item-details {
+      display: grid;
+      gap: 5px;
+      overflow-wrap: anywhere;
+    }
+    .thermal-item-details > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .thermal-item-details > div:first-child {
+      padding-bottom: 5px;
+      border-bottom: 1px dashed var(--border-strong);
+      font-size: 12px;
+    }
+    .thermal-item-details > div > span {
+      color: var(--muted);
     }
     .nota-sheet.is-thermal .summary-row {
       flex-direction: column;
@@ -330,7 +356,7 @@ $backUrl = base_url($isLoan ? 'admin/peminjaman.php' : 'admin/pengembalian.php')
     <div class="toolbar-group">
       <a href="<?= e($backUrl) ?>" class="btn">&larr; Kembali</a>
       <button type="button" class="btn <?= $format === 'a5' ? 'btn-active' : '' ?>" id="fmt-a5-btn">Format A5 Resmi</button>
-      <button type="button" class="btn <?= $format === 'thermal' ? 'btn-active' : '' ?>" id="fmt-thermal-btn">Struk Thermal 80mm</button>
+      <button type="button" class="btn <?= $format === 'thermal' ? 'btn-active' : '' ?>" id="fmt-thermal-btn">Struk Thermal 78mm</button>
     </div>
     <div class="toolbar-group">
       <button type="button" class="btn btn-primary" id="print-nota-btn">Cetak Nota</button>
@@ -394,13 +420,24 @@ $backUrl = base_url($isLoan ? 'admin/peminjaman.php' : 'admin/pengembalian.php')
         </tr>
       </thead>
       <tbody>
-        <tr>
+        <tr class="standard-item-row">
           <td style="font-family:monospace;font-weight:700;"><?= e($data['kode_alat']) ?></td>
           <td style="font-family:monospace;"><?= e($data['barcode'] ?: $data['kode_alat']) ?></td>
           <td><strong><?= e($data['nama_alat']) ?></strong></td>
           <td><?= e($data['nama_kategori']) ?></td>
           <td><?= e(ucfirst((string) ($isLoan ? $data['kondisi_alat'] : $data['kondisi_kembali']))) ?></td>
           <td style="text-align:right;font-weight:700;"><?= (int) $data['jumlah'] ?> unit</td>
+        </tr>
+        <tr class="thermal-item-row">
+          <td colspan="6">
+            <div class="thermal-item-details">
+              <div><strong><?= e($data['nama_alat']) ?></strong><strong><?= (int) $data['jumlah'] ?> unit</strong></div>
+              <div><span>Kode alat</span><strong><?= e($data['kode_alat']) ?></strong></div>
+              <div><span>Barcode</span><strong><?= e($data['barcode'] ?: $data['kode_alat']) ?></strong></div>
+              <div><span>Kategori</span><strong><?= e($data['nama_kategori']) ?></strong></div>
+              <div><span>Kondisi</span><strong><?= e(ucfirst((string) ($isLoan ? $data['kondisi_alat'] : $data['kondisi_kembali']))) ?></strong></div>
+            </div>
+          </td>
         </tr>
         <?php if (!empty($units)): ?>
           <tr>
@@ -465,7 +502,7 @@ $backUrl = base_url($isLoan ? 'admin/peminjaman.php' : 'admin/pengembalian.php')
     </div>
   </article>
 
-  <script src="<?= e(base_url('assets/js/barcode.js')) ?>"></script>
+  <script src="<?= e(asset_url('assets/js/barcode.js')) ?>"></script>
   <script>
     (function () {
       const target = document.getElementById('nota-barcode-target');

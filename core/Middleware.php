@@ -65,7 +65,7 @@ final class Middleware
             . '<meta name="color-scheme" content="light"><title>Akses Ditolak (403) | ' . e(APP_SHORT_NAME) . '</title>'
             . '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
             . '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">'
-            . '<link rel="stylesheet" href="' . e(base_url('assets/css/app.css')) . '"></head>'
+            . '<link rel="stylesheet" href="' . e(asset_url('assets/css/app.css')) . '"></head>'
             . '<body class="auth-body"><main class="auth-shell"><section class="auth-card">'
             . '<div class="auth-card-inner" style="text-align:center;">'
             . '<div class="brand-mark" style="margin:0 auto 1rem;background:#FDECEC;color:#A83535;box-shadow:none;" aria-hidden="true">'

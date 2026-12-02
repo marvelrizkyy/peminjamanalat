@@ -125,14 +125,44 @@ final class PeminjamanService
     }
 
     /**
-     * Pengajuan peminjaman melalui sp_ajukan_peminjaman (siap untuk role Peminjam di tahap berikutnya).
+     * Pengajuan peminjaman melalui sp_ajukan_peminjaman (role Peminjam).
      *
      * @return array{ok: bool, message: string, id_peminjaman?: int}
      */
-    public static function submit(int $idUser, int $idAlat, int $jumlah, string $tglPinjam, string $tglKembaliRencana): array
-    {
+    public static function submit(
+        int $idUser,
+        int $idAlat,
+        int $jumlah,
+        string $tglPinjam,
+        string $tglKembaliRencana,
+        ?string $catatan = null
+    ): array {
+        if ($idUser <= 0 || $idAlat <= 0 || $jumlah < 1) {
+            return ['ok' => false, 'message' => 'Data alat dan jumlah pinjaman minimal 1 unit wajib diisi.'];
+        }
+
+        $dtPinjam = DateTimeImmutable::createFromFormat('Y-m-d', $tglPinjam);
+        $dtKembali = DateTimeImmutable::createFromFormat('Y-m-d', $tglKembaliRencana);
+        if (!$dtPinjam || $dtPinjam->format('Y-m-d') !== $tglPinjam || !$dtKembali || $dtKembali->format('Y-m-d') !== $tglKembaliRencana) {
+            return ['ok' => false, 'message' => 'Format tanggal pinjam dan rencana kembali tidak valid.'];
+        }
+        if ($dtKembali < $dtPinjam) {
+            return ['ok' => false, 'message' => 'Tanggal rencana kembali tidak boleh lebih awal dari tanggal pinjam.'];
+        }
+
         $pdo = Database::getConnection();
         try {
+            $toolStmt = $pdo->prepare('SELECT id_alat, nama_alat, stok FROM alat WHERE id_alat = ? LIMIT 1');
+            $toolStmt->execute([$idAlat]);
+            $tool = $toolStmt->fetch();
+            if (!$tool) {
+                return ['ok' => false, 'message' => 'Jenis alat tidak ditemukan.'];
+            }
+            $stok = (int) $tool['stok'];
+            if ($stok < $jumlah) {
+                return ['ok' => false, 'message' => "Stok tersedia untuk {$tool['nama_alat']} saat ini hanya {$stok} unit."];
+            }
+
             $stmt = $pdo->prepare('CALL sp_ajukan_peminjaman(:id_user, :id_alat, :jumlah, :tgl_pinjam, :tgl_kembali)');
             $stmt->execute([
                 'id_user' => $idUser,
@@ -146,13 +176,60 @@ final class PeminjamanService
             }
             $stmt->closeCursor();
 
+            $newId = (int) ($row['id_peminjaman'] ?? 0);
+            $cleanNote = $catatan !== null ? trim($catatan) : '';
+            if ($newId > 0 && $cleanNote !== '') {
+                $upd = $pdo->prepare('UPDATE peminjaman SET catatan = :catatan WHERE id_peminjaman = :id');
+                $upd->execute([
+                    'catatan' => mb_substr($cleanNote, 0, 255, 'UTF-8'),
+                    'id' => $newId,
+                ]);
+            }
+
             return [
                 'ok' => true,
-                'message' => 'Pengajuan peminjaman berhasil dikirim.',
-                'id_peminjaman' => (int) ($row['id_peminjaman'] ?? 0),
+                'message' => "Pengajuan peminjaman #{$newId} ({$tool['nama_alat']}, {$jumlah} unit) berhasil dikirim.",
+                'id_peminjaman' => $newId,
             ];
         } catch (Throwable $e) {
             return ['ok' => false, 'message' => Database::friendlyError($e, 'Gagal mengajukan peminjaman.')];
+        }
+    }
+
+    /**
+     * Pembatalan pengajuan oleh peminjam selama status masih menunggu verifikasi.
+     *
+     * @return array{ok: bool, message: string}
+     */
+    public static function cancelByUser(int $idPeminjaman, int $idUser): array
+    {
+        if ($idPeminjaman <= 0 || $idUser <= 0) {
+            return ['ok' => false, 'message' => 'Parameter pembatalan tidak valid.'];
+        }
+
+        $pdo = Database::getConnection();
+        try {
+            $stmt = $pdo->prepare('SELECT id_peminjaman, id_user, status FROM peminjaman WHERE id_peminjaman = ? LIMIT 1');
+            $stmt->execute([$idPeminjaman]);
+            $row = $stmt->fetch();
+
+            if (!$row || (int) $row['id_user'] !== $idUser) {
+                return ['ok' => false, 'message' => 'Pengajuan peminjaman tidak ditemukan pada akun Anda.'];
+            }
+            if ((string) $row['status'] !== 'menunggu') {
+                return ['ok' => false, 'message' => 'Hanya pengajuan berstatus menunggu yang dapat dibatalkan.'];
+            }
+
+            $del = $pdo->prepare("DELETE FROM peminjaman WHERE id_peminjaman = ? AND id_user = ? AND status = 'menunggu'");
+            $del->execute([$idPeminjaman, $idUser]);
+
+            if ($del->rowCount() < 1) {
+                return ['ok' => false, 'message' => 'Pengajuan gagal dibatalkan atau sudah diproses petugas.'];
+            }
+
+            return ['ok' => true, 'message' => "Pengajuan peminjaman #{$idPeminjaman} berhasil dibatalkan."];
+        } catch (Throwable $e) {
+            return ['ok' => false, 'message' => Database::friendlyError($e, 'Gagal membatalkan pengajuan peminjaman.')];
         }
     }
 }

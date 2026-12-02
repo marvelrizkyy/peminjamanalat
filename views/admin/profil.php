@@ -1,12 +1,14 @@
 <?php
 declare(strict_types=1);
+$portalPrefix = $portalPrefix ?? 'admin';
+$roleTitle = ucfirst($portalPrefix === 'admin' ? 'Administrator' : $portalPrefix);
 $rm = role_meta((string) $profile['role']);
 ?>
 
 <div class="page-header">
   <div>
-    <span class="page-kicker">Akun Administrator</span>
-    <h1 class="page-title">Profil Administrator</h1>
+    <span class="page-kicker">Akun <?= e($roleTitle) ?></span>
+    <h1 class="page-title">Profil <?= e($roleTitle) ?></h1>
     <p class="page-subtitle">Perbarui identitas akun dan ubah password Anda secara aman.</p>
   </div>
 </div>
@@ -38,7 +40,7 @@ $rm = role_meta((string) $profile['role']);
         </div>
       </dl>
 
-      <form method="POST" action="<?= e(base_url('admin/profil.php')) ?>" data-validate>
+      <form method="POST" action="<?= e(base_url($portalPrefix . '/profil.php')) ?>" data-validate>
         <?= Csrf::field() ?>
         <input type="hidden" name="action" value="update_profile">
 
@@ -73,7 +75,7 @@ $rm = role_meta((string) $profile['role']);
         <div>Perubahan password diverifikasi terhadap password lama Anda menggunakan <code>password_verify()</code> dan disimpan dengan <code>password_hash()</code>.</div>
       </div>
 
-      <form method="POST" action="<?= e(base_url('admin/profil.php')) ?>" data-validate>
+      <form method="POST" action="<?= e(base_url($portalPrefix . '/profil.php')) ?>" data-validate>
         <?= Csrf::field() ?>
         <input type="hidden" name="action" value="change_password">
 

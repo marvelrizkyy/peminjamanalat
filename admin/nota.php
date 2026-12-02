@@ -34,9 +34,9 @@ if ($type === 'peminjaman') {
     }
 }
 
-$format = (string) ($_GET['format'] ?? 'a5');
+$format = (string) ($_GET['format'] ?? 'thermal');
 if (!in_array($format, ['a5', 'thermal'], true)) {
-    $format = 'a5';
+    $format = 'thermal';
 }
 
 render_view('admin/nota', [

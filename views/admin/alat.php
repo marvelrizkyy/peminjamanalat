@@ -160,15 +160,12 @@ $initialCode = $initialCode ?? '';
       <table class="data-table responsive-stack">
         <thead>
           <tr>
-            <th>Kode</th>
-            <th>Barcode</th>
-            <th>Nama Alat</th>
-            <th>Kategori</th>
+            <th>Kode &amp; Barcode</th>
+            <th>Nama Alat &amp; Kategori</th>
             <th>Kondisi</th>
             <th>Tersedia</th>
             <th>Dipinjam</th>
-            <th>Total Aset</th>
-            <th>Ketersediaan</th>
+            <th>Status</th>
             <th class="text-right">Aksi</th>
           </tr>
         </thead>
@@ -179,14 +176,14 @@ $initialCode = $initialCode ?? '';
               $bcText = (string) ($tool['barcode'] ?: $tool['kode_alat']);
           ?>
             <tr>
-              <td data-label="Kode" class="mono fw-600"><?= e($tool['kode_alat']) ?></td>
-              <td data-label="Barcode">
+              <td data-label="Kode &amp; Barcode">
+                <div class="mono fw-600"><?= e($tool['kode_alat']) ?></div>
                 <button
                   type="button"
                   class="btn btn-ghost btn-sm mono"
                   data-quick-scan="<?= e($bcText) ?>"
-                  title="Pindai & cek transaksi untuk <?= e($bcText) ?>"
-                  style="padding:0.2rem 0.45rem;min-block-size:30px;"
+                  title="Pindai &amp; cek transaksi untuk <?= e($bcText) ?>"
+                  style="padding:0.15rem 0.35rem;min-block-size:26px;font-size:0.74rem;margin-top:0.15rem;"
                 >
                   <?= icon('barcode') ?>
                   <span><?= e($bcText) ?></span>
@@ -194,29 +191,19 @@ $initialCode = $initialCode ?? '';
               </td>
               <td data-label="Nama Alat">
                 <div class="fw-600"><?= e($tool['nama_alat']) ?></div>
-                <div class="text-muted mono" style="font-size:0.74rem;">
-                  Total <?= (int) $tool['total_aset'] ?> unit
+                <div class="text-muted" style="font-size:0.75rem;">
+                  <?= e($tool['nama_kategori']) ?> &bull; <span class="mono">Total <?= (int) $tool['total_aset'] ?> unit</span>
                   <?php if ((int) ($tool['unit_rusak'] ?? 0) > 0): ?>
-                    • <span style="color:var(--danger);"><?= (int) $tool['unit_rusak'] ?> rusak</span>
+                    &bull; <span style="color:var(--danger);"><?= (int) $tool['unit_rusak'] ?> rusak</span>
                   <?php endif; ?>
                 </div>
               </td>
-              <td data-label="Kategori"><?= e($tool['nama_kategori']) ?></td>
               <td data-label="Kondisi"><span class="badge <?= e($cm['class']) ?>"><?= e($cm['label']) ?></span></td>
               <td data-label="Tersedia" class="tabular-nums fw-700"><?= (int) $tool['stok_tersedia'] ?></td>
               <td data-label="Dipinjam" class="tabular-nums"><?= (int) $tool['sedang_dipinjam'] ?></td>
-              <td data-label="Total Aset" class="tabular-nums"><?= (int) $tool['total_aset'] ?></td>
-              <td data-label="Ketersediaan"><span class="badge <?= e($avail['class']) ?>"><?= e($avail['label']) ?></span></td>
+              <td data-label="Status"><span class="badge <?= e($avail['class']) ?>"><?= e($avail['label']) ?></span></td>
               <td class="td-actions">
                 <div class="table-actions">
-                  <a href="<?= e(base_url('admin/alat_units.php?id_alat=' . (int) $tool['id_alat'])) ?>" class="btn btn-teal btn-sm" title="Kelola daftar unit &amp; tambah unit barcode">
-                    <?= icon('layers') ?>
-                    <span>Unit (<?= (int) $tool['total_aset'] ?>)</span>
-                  </a>
-                  <button type="button" class="btn btn-outline btn-sm" data-quick-scan="<?= e($bcText) ?>" title="Cek transaksi barcode">
-                    <?= icon('scan') ?>
-                    <span>Scan</span>
-                  </button>
                   <button type="button" class="btn btn-outline btn-sm" data-alat-detail="<?= (int) $tool['id_alat'] ?>">
                     <?= icon('eye') ?>
                     <span>Detail</span>
@@ -241,6 +228,7 @@ $initialCode = $initialCode ?? '';
                   <button
                     type="button"
                     class="btn btn-danger btn-sm"
+                    title="Hapus"
                     data-confirm-action="<?= e(base_url('admin/alat.php')) ?>"
                     data-confirm-title="Hapus Alat?"
                     data-confirm-message="Yakin ingin menghapus alat '<?= e($tool['nama_alat']) ?>'? Alat yang sudah pernah dipinjam tidak dapat dihapus."

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../core/bootstrap.php';
 require_once __DIR__ . '/../models/PeminjamanModel.php';
 require_once __DIR__ . '/../services/PengembalianService.php';
 
-Middleware::requireRole([Auth::ROLE_ADMIN], true);
+Middleware::requireRole([Auth::ROLE_ADMIN, Auth::ROLE_PETUGAS], true);
 
 $idPeminjaman = (int) ($_GET['id_peminjaman'] ?? 0);
 $tglKembali = trim((string) ($_GET['tgl_kembali'] ?? date('Y-m-d')));

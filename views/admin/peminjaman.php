@@ -1,23 +1,28 @@
 <?php
 declare(strict_types=1);
+$portalPrefix = $portalPrefix ?? 'admin';
+$scanUrl = $portalPrefix === 'petugas' ? 'petugas/scan.php' : 'admin/alat.php#scanner-panel';
+$selfUrl = $portalPrefix . '/peminjaman.php';
+$returnUrl = $portalPrefix . '/pengembalian.php';
+$notaBase = $portalPrefix . '/nota.php';
 ?>
 
 <div class="page-header">
   <div>
     <span class="page-kicker">Transaksi Peminjaman</span>
-    <h1 class="page-title">Data Peminjaman</h1>
-    <p class="page-subtitle">Verifikasi pengajuan melalui stored procedure <code>sp_setujui_peminjaman</code> dan <code>sp_tolak_peminjaman</code>.</p>
+    <h1 class="page-title"><?= e($portalPrefix === 'petugas' ? 'Peminjaman & Verifikasi' : 'Data Peminjaman') ?></h1>
+    <p class="page-subtitle"><?= $portalPrefix === 'petugas' ? 'Verifikasi pengajuan melalui stored procedure <code>sp_setujui_peminjaman</code> dan <code>sp_tolak_peminjaman</code>.' : 'Tinjau data dan riwayat pengajuan peminjaman.' ?></p>
   </div>
   <div class="page-actions">
-    <a href="<?= e(base_url('admin/alat.php#scanner-panel')) ?>" class="btn btn-outline">
+    <a href="<?= e(base_url($scanUrl)) ?>" class="btn btn-outline">
       <?= icon('scan') ?>
       <span>Scan Barcode</span>
     </a>
-    <a href="<?= e(base_url('admin/peminjaman.php?status=menunggu')) ?>" class="btn btn-outline">
+    <a href="<?= e(base_url($selfUrl . '?status=menunggu')) ?>" class="btn btn-outline">
       <?= icon('clock') ?>
       <span>Filter Menunggu</span>
     </a>
-    <a href="<?= e(base_url('admin/pengembalian.php')) ?>" class="btn btn-primary">
+    <a href="<?= e(base_url($returnUrl)) ?>" class="btn btn-primary">
       <?= icon('return') ?>
       <span>Data Pengembalian</span>
     </a>
@@ -26,7 +31,7 @@ declare(strict_types=1);
 
 <section class="filter-bar" aria-label="Pencarian dan Filter Peminjaman">
   <search>
-    <form method="GET" action="<?= e(base_url('admin/peminjaman.php')) ?>" class="filter-grid">
+    <form method="GET" action="<?= e(base_url($selfUrl)) ?>" class="filter-grid">
       <div class="field">
         <label for="pinjam-search">Cari Transaksi / Barcode Unit</label>
         <input type="search" id="pinjam-search" name="search" class="input" value="<?= e($filters['search']) ?>" placeholder="ID, nama peminjam, alat, barcode unit...">
@@ -82,7 +87,7 @@ declare(strict_types=1);
           <?= icon('filter') ?>
           <span>Filter</span>
         </button>
-        <a href="<?= e(base_url('admin/peminjaman.php')) ?>" class="btn btn-outline">Reset</a>
+        <a href="<?= e(base_url($selfUrl)) ?>" class="btn btn-outline">Reset</a>
       </div>
     </form>
   </search>
@@ -102,14 +107,10 @@ declare(strict_types=1);
           <tr>
             <th>ID</th>
             <th>Peminjam</th>
-            <th>Alat</th>
-            <th>Jumlah</th>
-            <th>Tgl Pengajuan</th>
-            <th>Tgl Pinjam</th>
-            <th>Rencana Kembali</th>
-            <th>Petugas</th>
-            <th>Status</th>
-            <th>Catatan</th>
+            <th>Alat &amp; Unit</th>
+            <th>Jml</th>
+            <th>Jadwal Pinjam</th>
+            <th>Status &amp; Petugas</th>
             <th class="text-right">Aksi</th>
           </tr>
         </thead>
@@ -120,27 +121,37 @@ declare(strict_types=1);
               $isApproved = ($row['status'] === 'disetujui');
           ?>
             <tr>
-              <td data-label="ID" class="mono fw-600">#<?= (int) $row['id_peminjaman'] ?></td>
+              <td data-label="ID">
+                <div class="mono fw-700">#<?= (int) $row['id_peminjaman'] ?></div>
+                <div class="text-muted tabular-nums" style="font-size:0.72rem;"><?= e(format_tanggal((string) $row['tgl_pengajuan'], true)) ?></div>
+              </td>
               <td data-label="Peminjam">
                 <div class="fw-600"><?= e($row['peminjam']) ?></div>
                 <div class="text-muted" style="font-size:0.75rem;">Aktif: <?= (int) $row['aktif_user'] ?>/<?= MAX_PINJAM_AKTIF ?></div>
               </td>
-              <td data-label="Alat">
+              <td data-label="Alat &amp; Unit">
                 <div class="fw-600"><?= e($row['nama_alat']) ?></div>
-                <div class="text-muted mono" style="font-size:0.75rem;"><?= e($row['kode_alat']) ?> (Stok: <?= (int) $row['stok_tersedia'] ?>)</div>
+                <div class="text-muted mono" style="font-size:0.74rem;"><?= e($row['kode_alat']) ?> (Stok: <?= (int) $row['stok_tersedia'] ?>)</div>
                 <?php if (!empty($row['barcode_unit']) && $row['barcode_unit'] !== '-'): ?>
                   <div class="mono" style="font-size:0.72rem;margin-block-start:0.2rem;color:var(--ink);">
                     <span class="badge badge-primary" style="font-size:0.68rem;">Unit: <?= e($row['barcode_unit']) ?></span>
                   </div>
                 <?php endif; ?>
               </td>
-              <td data-label="Jumlah" class="tabular-nums fw-600"><?= (int) $row['jumlah'] ?></td>
-              <td data-label="Tgl Pengajuan" class="tabular-nums"><?= e(format_tanggal((string) $row['tgl_pengajuan'], true)) ?></td>
-              <td data-label="Tgl Pinjam" class="tabular-nums"><?= e(format_tanggal((string) $row['tgl_pinjam'])) ?></td>
-              <td data-label="Rencana Kembali" class="tabular-nums"><?= e(format_tanggal((string) $row['tgl_kembali_rencana'])) ?></td>
-              <td data-label="Petugas"><?= e($row['nama_petugas'] ?: '-') ?></td>
-              <td data-label="Status"><span class="badge <?= e($sm['class']) ?>"><?= e($sm['label']) ?></span></td>
-              <td data-label="Catatan" class="text-muted" style="max-inline-size:180px;"><?= e($row['catatan'] ?: '-') ?></td>
+              <td data-label="Jml" class="tabular-nums fw-600"><?= (int) $row['jumlah'] ?></td>
+              <td data-label="Jadwal Pinjam" class="tabular-nums">
+                <div class="fw-600"><?= e(format_tanggal((string) $row['tgl_pinjam'])) ?></div>
+                <div class="text-muted" style="font-size:0.74rem;">Kembali: <?= e(format_tanggal((string) $row['tgl_kembali_rencana'])) ?></div>
+              </td>
+              <td data-label="Status &amp; Petugas">
+                <span class="badge <?= e($sm['class']) ?>"><?= e($sm['label']) ?></span>
+                <?php if (!empty($row['nama_petugas'])): ?>
+                  <div class="text-muted" style="font-size:0.74rem;margin-top:0.2rem;">Petugas: <?= e($row['nama_petugas']) ?></div>
+                <?php endif; ?>
+                <?php if (!empty($row['catatan'])): ?>
+                  <div class="text-muted" style="font-size:0.72rem;margin-top:0.12rem;"><?= e($row['catatan']) ?></div>
+                <?php endif; ?>
+              </td>
               <td class="td-actions">
                 <div class="table-actions">
                   <button type="button" class="btn btn-outline btn-sm" data-peminjaman-detail="<?= (int) $row['id_peminjaman'] ?>">
@@ -148,7 +159,7 @@ declare(strict_types=1);
                     <span>Detail</span>
                   </button>
                   <a
-                    href="<?= e(base_url('admin/nota.php?type=peminjaman&id=' . (int) $row['id_peminjaman'])) ?>"
+                    href="<?= e(base_url($notaBase . '?type=peminjaman&id=' . (int) $row['id_peminjaman'])) ?>"
                     target="_blank"
                     rel="noopener"
                     class="btn btn-outline btn-sm"
@@ -157,7 +168,7 @@ declare(strict_types=1);
                     <?= icon('receipt') ?>
                     <span>Nota</span>
                   </a>
-                  <?php if ($isPending): ?>
+                  <?php if ($portalPrefix === 'petugas' && $isPending): ?>
                     <button
                       type="button"
                       class="btn btn-success btn-sm"
@@ -186,9 +197,9 @@ declare(strict_types=1);
                       <?= icon('x') ?>
                       <span>Tolak</span>
                     </button>
-                  <?php elseif ($isApproved): ?>
+                  <?php elseif ($portalPrefix === 'petugas' && $isApproved): ?>
                     <a
-                      href="<?= e(base_url('admin/pengembalian.php?proses_id=' . (int) $row['id_peminjaman'])) ?>"
+                      href="<?= e(base_url($returnUrl . '?proses_id=' . (int) $row['id_peminjaman'])) ?>"
                       class="btn btn-primary btn-sm"
                     >
                       <?= icon('return') ?>
@@ -220,13 +231,14 @@ declare(strict_types=1);
   </div>
 </dialog>
 
+<?php if ($portalPrefix === 'petugas'): ?>
 <!-- Modal Setujui Peminjaman -->
 <dialog id="peminjaman-approve-modal" class="app-modal modal-lg" closedby="any" aria-labelledby="approve-modal-title">
   <div class="modal-header">
     <h1 id="approve-modal-title" class="modal-title">Setujui Pengajuan Peminjaman &amp; Pilih Unit Barcode</h1>
     <button type="button" class="btn btn-ghost btn-icon" data-dialog-close aria-label="Tutup dialog"><?= icon('x') ?></button>
   </div>
-  <form id="peminjaman-approve-form" method="POST" action="<?= e(base_url('admin/peminjaman.php')) ?>" data-validate>
+  <form id="peminjaman-approve-form" method="POST" action="<?= e(base_url($selfUrl)) ?>" data-validate>
     <?= Csrf::field() ?>
     <input type="hidden" name="action" value="approve">
     <input type="hidden" name="id_peminjaman" id="approve-id-peminjaman" value="">
@@ -266,14 +278,16 @@ declare(strict_types=1);
     </div>
   </form>
 </dialog>
+<?php endif; ?>
 
+<?php if ($portalPrefix === 'petugas'): ?>
 <!-- Modal Tolak Peminjaman -->
 <dialog id="peminjaman-reject-modal" class="app-modal" closedby="any" aria-labelledby="reject-modal-title">
   <div class="modal-header">
     <h1 id="reject-modal-title" class="modal-title">Tolak Pengajuan Peminjaman</h1>
     <button type="button" class="btn btn-ghost btn-icon" data-dialog-close aria-label="Tutup dialog"><?= icon('x') ?></button>
   </div>
-  <form method="POST" action="<?= e(base_url('admin/peminjaman.php')) ?>" data-validate>
+  <form method="POST" action="<?= e(base_url($selfUrl)) ?>" data-validate>
     <?= Csrf::field() ?>
     <input type="hidden" name="action" value="reject">
     <input type="hidden" name="id_peminjaman" id="reject-id-peminjaman" value="">
@@ -292,3 +306,4 @@ declare(strict_types=1);
     </div>
   </form>
 </dialog>
+<?php endif; ?>

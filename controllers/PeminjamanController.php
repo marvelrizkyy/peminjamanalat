@@ -3,15 +3,23 @@ declare(strict_types=1);
 
 final class PeminjamanController
 {
-    public static function handleRequest(): void
+    public static function handleRequest(string $portal = 'admin'): void
     {
+        $portalPrefix = $portal === 'petugas' ? 'petugas' : 'admin';
+        $routeSelf = $portalPrefix . '/peminjaman.php';
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             Csrf::requireValidRequest();
+            if ($portalPrefix !== 'petugas') {
+                Flash::add('error', 'Persetujuan dan penolakan peminjaman hanya dapat dilakukan oleh Petugas.');
+                redirect($routeSelf);
+            }
+
             $action = (string) ($_POST['action'] ?? '');
             match ($action) {
-                'approve' => self::approve(),
-                'reject' => self::reject(),
-                default => redirect('admin/peminjaman.php'),
+                'approve' => self::approve($routeSelf),
+                'reject' => self::reject($routeSelf),
+                default => redirect($routeSelf),
             };
         }
 
@@ -29,20 +37,27 @@ final class PeminjamanController
         $peminjamList = UserModel::findForDropdown('peminjam');
         $alatList = AlatModel::findForDropdown();
 
-        render_admin_layout('admin/peminjaman', [
-            'pageTitle' => 'Data Peminjaman',
+        $viewData = [
+            'pageTitle' => $portalPrefix === 'petugas' ? 'Peminjaman & Verifikasi' : 'Data Peminjaman',
             'activeMenu' => 'peminjaman',
-            'breadcrumbs' => [['label' => 'Data Peminjaman']],
+            'breadcrumbs' => [['label' => $portalPrefix === 'petugas' ? 'Peminjaman & Verifikasi' : 'Data Peminjaman']],
             'pageScripts' => ['assets/js/pages.js'],
+            'portalPrefix' => $portalPrefix,
             'filters' => $filters,
             'pagination' => $pagination,
             'loans' => $pagination['items'],
             'peminjamList' => $peminjamList,
             'alatList' => $alatList,
-        ]);
+        ];
+
+        if ($portalPrefix === 'petugas') {
+            render_portal_layout(Auth::ROLE_PETUGAS, 'admin/peminjaman', $viewData);
+        } else {
+            render_admin_layout('admin/peminjaman', $viewData);
+        }
     }
 
-    private static function approve(): void
+    private static function approve(string $routeSelf): void
     {
         $idPeminjaman = (int) ($_POST['id_peminjaman'] ?? 0);
         $catatan = trim((string) ($_POST['catatan'] ?? ''));
@@ -51,38 +66,38 @@ final class PeminjamanController
 
         if ($idPeminjaman <= 0) {
             Flash::add('error', 'ID peminjaman tidak valid.');
-            redirect('admin/peminjaman.php');
+            redirect($routeSelf);
         }
 
         if ($unitSelectionActive && $unitIds === []) {
             Flash::add('error', 'Pilih atau pindai barcode unit yang akan dipinjam terlebih dahulu.');
-            redirect('admin/peminjaman.php');
+            redirect($routeSelf);
         }
 
         $res = PeminjamanService::approve($idPeminjaman, (int) Auth::id(), $catatan, $unitIds);
         Flash::add($res['ok'] ? 'success' : 'error', $res['message']);
-        redirect('admin/peminjaman.php');
+        redirect($routeSelf);
     }
 
-    private static function reject(): void
+    private static function reject(string $routeSelf): void
     {
         $idPeminjaman = (int) ($_POST['id_peminjaman'] ?? 0);
         $catatan = trim((string) ($_POST['catatan'] ?? ''));
 
         if ($idPeminjaman <= 0) {
             Flash::add('error', 'ID peminjaman tidak valid.');
-            redirect('admin/peminjaman.php');
+            redirect($routeSelf);
         }
 
         $v = new Validator();
         $v->required('catatan', $catatan, 'Catatan penolakan')->maxLength('catatan', $catatan, 255, 'Catatan penolakan');
         if (!$v->passes()) {
             Flash::add('error', (string) $v->firstError());
-            redirect('admin/peminjaman.php');
+            redirect($routeSelf);
         }
 
         $res = PeminjamanService::reject($idPeminjaman, (int) Auth::id(), $catatan);
         Flash::add($res['ok'] ? 'success' : 'error', $res['message']);
-        redirect('admin/peminjaman.php');
+        redirect($routeSelf);
     }
 }

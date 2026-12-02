@@ -6,6 +6,8 @@
   'use strict';
 
   const baseUrl = document.body.dataset.baseUrl || '';
+  const userRole = document.body.dataset.role || 'admin';
+  const portalPrefix = userRole === 'petugas' ? 'petugas' : 'admin';
   const esc = (v) => (window.SimpatiUI ? window.SimpatiUI.escapeHtml(v) : String(v ?? ''));
   const formatRp = (num) => 'Rp ' + Math.round(Number(num || 0)).toLocaleString('id-ID');
 
@@ -131,8 +133,8 @@
             <strong>#${esc(u.active_peminjaman_id)}</strong> oleh <strong>${esc(u.active_peminjam_nama)}</strong>
             (rencana kembali: <strong>${esc(u.active_tgl_kembali_rencana)}</strong>).
             <div class="flex-gap mt-1">
-              <a href="${baseUrl}/admin/pengembalian.php?proses_id=${encodeURIComponent(u.active_peminjaman_id)}" class="btn btn-primary btn-sm">Proses Pengembalian #${esc(u.active_peminjaman_id)}</a>
-              <a href="${baseUrl}/admin/nota.php?type=peminjaman&id=${encodeURIComponent(u.active_peminjaman_id)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Nota</a>
+              <a href="${baseUrl}/${portalPrefix}/pengembalian.php?proses_id=${encodeURIComponent(u.active_peminjaman_id)}" class="btn btn-primary btn-sm">Proses Pengembalian #${esc(u.active_peminjaman_id)}</a>
+              <a href="${baseUrl}/${portalPrefix}/nota.php?type=peminjaman&id=${encodeURIComponent(u.active_peminjaman_id)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Buka Nota</a>
             </div>
           </div>
         </div>`
@@ -149,7 +151,7 @@
             </div>
             <div class="flex-gap">
               <button type="button" class="btn btn-success btn-sm" data-scan-approve='${esc(JSON.stringify({ id_peminjaman: l.id_peminjaman, peminjam: l.peminjam, nama_alat: u.nama_alat, jumlah: l.jumlah, stok_tersedia: t.stok_tersedia ?? u.stok }))}'>Setujui</button>
-              <a class="btn btn-outline btn-sm" href="${baseUrl}/admin/peminjaman.php?status=menunggu">Pilih Unit di Peminjaman</a>
+              <a class="btn btn-outline btn-sm" href="${baseUrl}/${portalPrefix}/peminjaman.php?status=menunggu">Pilih Unit di Peminjaman</a>
             </div>
           </div>`
           )
@@ -166,10 +168,12 @@
             <span class="badge ${unitStatusBadge(u.status_unit)}">Status Unit: ${esc(u.status_unit)}</span>
             <span class="badge badge-neutral">Kondisi Unit: ${esc(u.kondisi_unit)}</span>
           </div>
-          <div class="flex-gap mt-2">
+          ${userRole === 'admin' ? `<div class="flex-gap mt-2">
             <a href="${baseUrl}/admin/cetak_label.php?unit_ids=${encodeURIComponent(u.id_unit)}" class="btn btn-primary btn-sm">Cetak Label Unit Ini</a>
             <a href="${baseUrl}/admin/alat_units.php?id_alat=${encodeURIComponent(u.id_alat)}" class="btn btn-outline btn-sm">Kelola Unit Alat</a>
-          </div>
+          </div>` : `<div class="flex-gap mt-2">
+            <a href="${baseUrl}/petugas/alat.php?id_alat=${encodeURIComponent(u.id_alat)}" class="btn btn-outline btn-sm">Lihat Daftar Unit Alat</a>
+          </div>`}
         </div>
         <div class="barcode-box">
           ${barcodeSvg}
@@ -205,7 +209,7 @@
             <div class="flex-gap">
               <button type="button" class="btn btn-success btn-sm" data-scan-approve='${esc(JSON.stringify({ id_peminjaman: l.id_peminjaman, peminjam: l.peminjam, nama_alat: t.nama_alat, jumlah: l.jumlah, stok_tersedia: t.stok_tersedia }))}'>Setujui</button>
               <button type="button" class="btn btn-danger btn-sm" data-scan-reject='${esc(JSON.stringify({ id_peminjaman: l.id_peminjaman, peminjam: l.peminjam, nama_alat: t.nama_alat, jumlah: l.jumlah }))}'>Tolak</button>
-              <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/admin/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}">Nota</a>
+              <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/${portalPrefix}/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}">Nota</a>
             </div>
           </div>`
           )
@@ -223,7 +227,7 @@
             </div>
             <div class="flex-gap">
               <button type="button" class="btn btn-primary btn-sm" data-scan-return='${esc(JSON.stringify({ id_peminjaman: l.id_peminjaman, peminjam: l.peminjam, nama_alat: t.nama_alat, jumlah: l.jumlah, tgl_kembali_rencana: l.tgl_kembali_rencana }))}'>Proses Pengembalian</button>
-              <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/admin/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}">Nota</a>
+              <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/${portalPrefix}/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}">Nota</a>
             </div>
           </div>`
           )
@@ -267,11 +271,11 @@
       actions.push(`<button type="button" class="btn btn-success btn-sm" data-scan-approve='${esc(JSON.stringify({ id_peminjaman: l.id_peminjaman, peminjam: l.peminjam, nama_alat: l.nama_alat, jumlah: l.jumlah, stok_tersedia: l.stok_tersedia }))}'>Setujui</button>`);
       actions.push(`<button type="button" class="btn btn-danger btn-sm" data-scan-reject='${esc(JSON.stringify({ id_peminjaman: l.id_peminjaman, peminjam: l.peminjam, nama_alat: l.nama_alat, jumlah: l.jumlah }))}'>Tolak</button>`);
     } else if (l.status === 'disetujui') {
-      actions.push(`<a class="btn btn-primary btn-sm" href="${baseUrl}/admin/pengembalian.php?proses_id=${encodeURIComponent(l.id_peminjaman)}">Proses Pengembalian (Verifikasi Unit)</a>`);
+      actions.push(`<a class="btn btn-primary btn-sm" href="${baseUrl}/${portalPrefix}/pengembalian.php?proses_id=${encodeURIComponent(l.id_peminjaman)}">Proses Pengembalian (Verifikasi Unit)</a>`);
     }
-    actions.push(`<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/admin/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}">Buka / Cetak Nota</a>`);
+    actions.push(`<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/${portalPrefix}/nota.php?type=peminjaman&id=${encodeURIComponent(l.id_peminjaman)}">Buka / Cetak Nota</a>`);
     if (l.id_pengembalian) {
-      actions.push(`<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/admin/nota.php?type=pengembalian&id=${encodeURIComponent(l.id_pengembalian)}">Nota Pengembalian</a>`);
+      actions.push(`<a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/${portalPrefix}/nota.php?type=pengembalian&id=${encodeURIComponent(l.id_pengembalian)}">Nota Pengembalian</a>`);
     }
 
     const unitBadges = units.length
@@ -313,8 +317,8 @@
         <div class="detail-item"><dt>Denda</dt><dd class="tabular-nums fw-700">${esc(formatRp(r.denda))}</dd></div>
       </dl>
       <div class="flex-gap mt-3">
-        <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="${baseUrl}/admin/nota.php?type=pengembalian&id=${encodeURIComponent(r.id_pengembalian)}">Buka / Cetak Nota Pengembalian</a>
-        <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/admin/nota.php?type=peminjaman&id=${encodeURIComponent(r.id_peminjaman)}">Nota Peminjaman</a>
+        <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="${baseUrl}/${portalPrefix}/nota.php?type=pengembalian&id=${encodeURIComponent(r.id_pengembalian)}">Buka / Cetak Nota Pengembalian</a>
+        <a class="btn btn-outline btn-sm" target="_blank" rel="noopener" href="${baseUrl}/${portalPrefix}/nota.php?type=peminjaman&id=${encodeURIComponent(r.id_peminjaman)}">Nota Peminjaman</a>
       </div>
     `;
   }

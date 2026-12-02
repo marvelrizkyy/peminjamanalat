@@ -7,7 +7,7 @@ require_once __DIR__ . '/../models/AlatUnitModel.php';
 require_once __DIR__ . '/../models/PeminjamanModel.php';
 require_once __DIR__ . '/../models/PengembalianModel.php';
 
-Middleware::requireRole([Auth::ROLE_ADMIN], true);
+Middleware::requireRole([Auth::ROLE_ADMIN, Auth::ROLE_PETUGAS], true);
 
 $rawCode = trim((string) ($_GET['code'] ?? ''));
 if ($rawCode === '') {
